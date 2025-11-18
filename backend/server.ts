@@ -14,7 +14,38 @@ const io = new IOServer(httpServer);
 app.use(router);
 app.use(cors({ origin: '*' }));
 
-io.on('connection', (socket) => {});
+const users = new Map<string, string>();
+
+io.on('connection', (socket) => {
+  console.log('user connected:', socket.id);
+
+  socket.on('register', (userId) => {
+    // store userId -> socket.id mapping
+    console.log('User ID: ', userId);
+    users.set(userId, socket.id);
+  });
+
+  socket.on('connect_request', (targetId) => {
+    // if targetId exists, emit "incoming_call" to target
+    console.log('Target ID: ', targetId);
+    const targetSocketId = users.get(targetId);
+    if (!targetSocketId) {
+      socket.emit('user_not_found');
+      return;
+    }
+    socket.join(targetId);
+    io.to(targetSocketId).emit('start_chat', targetId);
+    socket.emit('start_chat', targetId);
+  });
+
+  socket.on('send_message', ({ targetId, message }) => {
+    // forward message to target’s socket
+  });
+
+  socket.on('disconnect', () => {
+    // clean up mappings
+  });
+});
 
 httpServer.listen(CONFIG.PORT, () => {
   console.log(`Server listening on *:${CONFIG.PORT} 🚀`);
