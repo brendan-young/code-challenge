@@ -42,6 +42,17 @@ export default function Chat({ socket }: { socket: Socket }) {
     };
   }, [socket, targetId]);
 
+  // NOTE: System message renders twice due to react strict mode in dev
+  useEffect(() => {
+    setMessages((prev) => [
+      ...prev,
+      {
+        sender: 'system',
+        text: `👋 You and ${targetId} are now connected. Say hi!`
+      }
+    ]);
+  }, []);
+
   const handleSubmitMessage = () => {
     if (!message.trim()) return;
 
@@ -96,26 +107,32 @@ export default function Chat({ socket }: { socket: Socket }) {
           >
             {messages.map((msg, i) => {
               const isMe = msg.sender === 'me';
+              const isSystem = msg.sender === 'system';
 
               return (
-                <div
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    justifyContent: isMe ? 'flex-end' : 'flex-start',
-                    marginBottom: '0.5rem'
-                  }}
-                >
-                  <div
-                    style={{
-                      maxWidth: '70%',
-                      padding: '0.6rem 1rem',
-                      borderRadius: 16,
-                      background: isMe ? '#1677ff' : '#f0f0f0'
-                    }}
-                  >
-                    <Text style={{ color: isMe ? '#fff' : '#000' }}>{msg.text}</Text>
-                  </div>
+                <div key={i}>
+                  {isSystem ? (
+                    <div style={{ textAlign: 'center', color: '#888', margin: '8px 0' }}>{msg.text}</div>
+                  ) : (
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: isMe ? 'flex-end' : 'flex-start',
+                        marginBottom: '0.5rem'
+                      }}
+                    >
+                      <div
+                        style={{
+                          maxWidth: '70%',
+                          padding: '0.6rem 1rem',
+                          borderRadius: 16,
+                          background: isMe ? '#1677ff' : '#f0f0f0'
+                        }}
+                      >
+                        <Text style={{ color: isMe ? '#fff' : '#000' }}>{msg.text}</Text>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
