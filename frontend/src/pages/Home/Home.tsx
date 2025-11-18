@@ -17,8 +17,8 @@ export default function Home({ socket }: { socket: Socket }) {
       setStatus('Connected to server');
     });
 
-    socket.on('start_chat', (roomId: string) => {
-      console.log('Chat started:', roomId);
+    socket.on('start_chat', (targetId: string) => {
+      console.log('Chat started:', targetId);
       setConnected(true);
       setStatus(`Connected to user ${targetId}`);
       navigate(`/chat/${targetId}`);

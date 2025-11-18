@@ -28,22 +28,34 @@ io.on('connection', (socket) => {
   socket.on('connect_request', (targetId) => {
     // if targetId exists, emit "incoming_call" to target
     console.log('Target ID: ', targetId);
+
+    const targetSocketId = users.get(targetId);
+
+    if (!targetSocketId) {
+      socket.emit('user_not_found');
+      return;
+    }
+
+    io.to(targetSocketId).emit('start_chat', targetId);
+    socket.emit('start_chat', targetId);
+    console.log(`Chat started between ${socket.id} and ${targetSocketId}`);
+  });
+
+  socket.on('send_message', ({ targetId, message }) => {
+    console.log({ targetId, message });
+
     const targetSocketId = users.get(targetId);
     if (!targetSocketId) {
       socket.emit('user_not_found');
       return;
     }
-    socket.join(targetId);
-    io.to(targetSocketId).emit('start_chat', targetId);
-    socket.emit('start_chat', targetId);
-  });
 
-  socket.on('send_message', ({ targetId, message }) => {
-    // forward message to target’s socket
+    io.to(targetSocketId).emit('receive_message', { sender: 'other', text: message });
   });
 
   socket.on('disconnect', () => {
     // clean up mappings
+    io.emit('chat_ended');
   });
 });
 
