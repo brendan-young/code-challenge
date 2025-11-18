@@ -1,7 +1,9 @@
 import { Socket } from 'socket.io-client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { Button, Input } from 'antd';
+import { Button, Input, Typography, Card, Row, Col } from 'antd';
+
+const { Title, Text } = Typography;
 
 interface Message {
   sender: string;
@@ -15,19 +17,23 @@ export default function Chat({ socket }: { socket: Socket }) {
 
   const { userId: targetId } = useParams();
   const navigate = useNavigate();
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  // Auto scroll
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(scrollToBottom, [messages]);
 
   useEffect(() => {
-    // listen for incoming messages
     socket.on('receive_message', (msg: Message) => {
-      console.log(msg);
-
       setMessages((prev) => [...prev, msg]);
     });
 
     socket.on('chat_ended', (payload?: { userId?: string }) => {
-      // Only update if the user who disconnected is the one we were chatting with
       if (payload?.userId === targetId) {
-        setStatus('❌ The other user left the chat');
+        setStatus('❌ The other user has left the chat');
       }
     });
 
@@ -35,15 +41,19 @@ export default function Chat({ socket }: { socket: Socket }) {
       socket.off('receive_message');
       socket.off('chat_ended');
     };
-  }, [socket]);
+  }, [socket, targetId]);
 
   const handleSubmitMessage = () => {
+    if (!message.trim()) return;
+
     const newMsg: Message = { sender: 'me', text: message };
     setMessages((prev) => [...prev, newMsg]);
+
     socket.emit('send_message', {
       targetId,
       message
     });
+
     setMessage('');
   };
 
@@ -53,35 +63,81 @@ export default function Chat({ socket }: { socket: Socket }) {
   };
 
   return (
-    <div>
-      {status}
-      <Button type="default" onClick={handleNavHome}>
-        HOME
-      </Button>
-      <div>
-        {messages.map((message, i) => {
-          return (
-            <div key={i}>
-              {message.sender === 'other' && (
-                <div style={{ display: 'flex' }}>
-                  {message.sender} + {message.text}
+    <Row justify="center">
+      <Col xs={24} sm={20} md={16} lg={12}>
+        <Card
+          style={{
+            marginTop: '2rem',
+            height: '80vh',
+            display: 'flex',
+            flexDirection: 'column'
+          }}
+        >
+          {/* Header */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
+            <Title level={4} style={{ margin: 0 }}>
+              Chat with {targetId}
+            </Title>
+            <Button size="small" onClick={handleNavHome}>
+              Home
+            </Button>
+          </div>
+
+          <Text type="secondary">{status}</Text>
+
+          {/* Message list */}
+          <div
+            style={{
+              flex: 1,
+              overflowY: 'auto',
+              marginTop: '1rem',
+              marginBottom: '1rem',
+              paddingRight: 8
+            }}
+          >
+            {messages.map((msg, i) => {
+              const isMe = msg.sender === 'me';
+
+              return (
+                <div
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    justifyContent: isMe ? 'flex-end' : 'flex-start',
+                    marginBottom: '0.5rem'
+                  }}
+                >
+                  <div
+                    style={{
+                      maxWidth: '70%',
+                      padding: '0.6rem 1rem',
+                      borderRadius: 16,
+                      background: isMe ? '#1677ff' : '#f0f0f0'
+                    }}
+                  >
+                    <Text style={{ color: isMe ? '#fff' : '#000' }}>{msg.text}</Text>
+                  </div>
                 </div>
-              )}
-              {message.sender === 'me' && (
-                <>
-                  {message.sender} + {message.text}
-                </>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <div>
-        <Input type="text" value={message} onChange={(e) => setMessage(e.target.value)} />
-        <Button type="primary" onClick={handleSubmitMessage}>
-          Submit Message
-        </Button>
-      </div>
-    </div>
+              );
+            })}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Message input */}
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <Input
+              placeholder="Type a message..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onPressEnter={handleSubmitMessage}
+            />
+            <Button type="primary" onClick={handleSubmitMessage}>
+              Send
+            </Button>
+          </div>
+        </Card>
+      </Col>
+    </Row>
   );
 }

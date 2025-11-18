@@ -42,6 +42,10 @@ export default function Home({ socket }: { socket: Socket }) {
   };
 
   const handleTargetIdSubmit = () => {
+    if (userId === '') {
+      alert('You have to enter in a your User ID');
+      setTargetId('');
+    }
     socket.emit('connect_request', targetId);
     setStatus(`Trying to connect to ${targetId}...`);
   };
