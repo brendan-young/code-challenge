@@ -19,31 +19,31 @@ const users = new Map<string, string>();
 io.on('connection', (socket) => {
   console.log('user connected:', socket.id);
 
+  // setting userId
   socket.on('register', (userId) => {
-    // store userId -> socket.id mapping
     console.log('User ID: ', userId);
     users.set(userId, socket.id);
   });
 
+  // setting ID of target
   socket.on('connect_request', (targetId) => {
-    // if targetId exists, emit "incoming_call" to target
-    console.log('Target ID: ', targetId);
-
     const targetSocketId = users.get(targetId);
-
     if (!targetSocketId) {
       socket.emit('user_not_found');
       return;
     }
 
-    io.to(targetSocketId).emit('start_chat', targetId);
+    // find the requesting user's ID
+    const requesterId = [...users.entries()].find(([, id]) => id === socket.id)?.[0];
+
+    if (!requesterId) return;
+
+    // send reciprocal start_chat messages
+    io.to(targetSocketId).emit('start_chat', requesterId);
     socket.emit('start_chat', targetId);
-    console.log(`Chat started between ${socket.id} and ${targetSocketId}`);
   });
 
   socket.on('send_message', ({ targetId, message }) => {
-    console.log({ targetId, message });
-
     const targetSocketId = users.get(targetId);
     if (!targetSocketId) {
       socket.emit('user_not_found');
@@ -54,8 +54,23 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
-    // clean up mappings
-    io.emit('chat_ended');
+    console.log('User disconnected:', socket.id);
+
+    // Find which userId this socket belonged to
+    let disconnectedUserId: string | undefined;
+    for (const [userId, id] of users.entries()) {
+      if (id === socket.id) {
+        disconnectedUserId = userId;
+        users.delete(userId);
+        break;
+      }
+    }
+
+    // If we know who disconnected, tell everyone trying to reach them
+    if (disconnectedUserId) {
+      console.log(`${disconnectedUserId} disconnected`);
+      io.emit('chat_ended', { userId: disconnectedUserId });
+    }
   });
 });
 

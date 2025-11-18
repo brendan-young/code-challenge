@@ -1,6 +1,7 @@
 import { Socket } from 'socket.io-client';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router';
+import { Button, Input } from 'antd';
 
 interface Message {
   sender: string;
@@ -23,9 +24,11 @@ export default function Chat({ socket }: { socket: Socket }) {
       setMessages((prev) => [...prev, msg]);
     });
 
-    socket.on('chat_ended', () => {
-      setStatus('The other user left the chat');
-      navigate('/');
+    socket.on('chat_ended', (payload?: { userId?: string }) => {
+      // Only update if the user who disconnected is the one we were chatting with
+      if (payload?.userId === targetId) {
+        setStatus('❌ The other user left the chat');
+      }
     });
 
     return () => {
@@ -52,18 +55,33 @@ export default function Chat({ socket }: { socket: Socket }) {
   return (
     <div>
       {status}
+      <Button type="default" onClick={handleNavHome}>
+        HOME
+      </Button>
       <div>
-        <input type="text" value={message} onChange={(e) => setMessage(e.target.value)} />
-        <button onClick={handleSubmitMessage}>Submit Message</button>
+        {messages.map((message, i) => {
+          return (
+            <div key={i}>
+              {message.sender === 'other' && (
+                <div style={{ display: 'flex' }}>
+                  {message.sender} + {message.text}
+                </div>
+              )}
+              {message.sender === 'me' && (
+                <>
+                  {message.sender} + {message.text}
+                </>
+              )}
+            </div>
+          );
+        })}
       </div>
-      {messages.map((message, i) => {
-        return (
-          <div key={i}>
-            {message.sender} + {message.text}
-          </div>
-        );
-      })}
-      <button onClick={handleNavHome}>HOME</button>
+      <div>
+        <Input type="text" value={message} onChange={(e) => setMessage(e.target.value)} />
+        <Button type="primary" onClick={handleSubmitMessage}>
+          Submit Message
+        </Button>
+      </div>
     </div>
   );
 }

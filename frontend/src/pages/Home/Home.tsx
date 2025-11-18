@@ -1,6 +1,7 @@
 import { Socket } from 'socket.io-client';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { Button, Input } from 'antd';
 
 export default function Home({ socket }: { socket: Socket }) {
   const [userId, setUserId] = useState('');
@@ -48,18 +49,28 @@ export default function Home({ socket }: { socket: Socket }) {
   return (
     <div style={{ display: 'block' }}>
       <div>
-        <label htmlFor="">UserID</label>
-        <input type="text" onChange={(e) => setUserId(e.target.value)} />
-        <button onClick={handleUserIdSubmit} value={userId}>
+        <label htmlFor="">User ID</label>
+        <Input
+          placeholder="Enter your User ID"
+          type="text"
+          onChange={(e) => setUserId(e.target.value)}
+          value={userId}
+        />
+        <Button type="primary" onClick={handleUserIdSubmit} value={userId}>
           Submit User ID
-        </button>
+        </Button>
       </div>
       <div>
         <label htmlFor="">Target ID</label>
-        <input type="text" onChange={(e) => setTargetId(e.target.value)} />
-        <button onClick={handleTargetIdSubmit} value={targetId}>
+        <Input
+          placeholder="Enter the ID of the person you want to chat with"
+          type="text"
+          onChange={(e) => setTargetId(e.target.value)}
+          value={targetId}
+        />
+        <Button type="default" onClick={handleTargetIdSubmit} value={targetId}>
           Submit Target ID
-        </button>
+        </Button>
       </div>
       <p>Status: {status}</p>
       {connected && <p>✅ Connected! You can now open Chat Page.</p>}
