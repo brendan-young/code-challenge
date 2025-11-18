@@ -19,7 +19,6 @@ export default function Chat({ socket }: { socket: Socket }) {
   const navigate = useNavigate();
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto scroll
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -125,7 +124,7 @@ export default function Chat({ socket }: { socket: Socket }) {
           </div>
 
           {/* Message input */}
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
             <Input
               placeholder="Type a message..."
               value={message}
