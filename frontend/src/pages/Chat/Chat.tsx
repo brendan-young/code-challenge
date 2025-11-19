@@ -11,9 +11,9 @@ interface Message {
 }
 
 export default function Chat({ socket }: { socket: Socket }) {
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<string>('');
   const [messages, setMessages] = useState<Message[]>([]);
-  const [status, setStatus] = useState('Connected to chat');
+  const [status, setStatus] = useState<string>('Connected to chat');
 
   const { userId: targetId } = useParams();
   const navigate = useNavigate();
@@ -78,9 +78,15 @@ export default function Chat({ socket }: { socket: Socket }) {
         <Card
           style={{
             marginTop: '2rem',
-            height: '80vh',
-            display: 'flex',
-            flexDirection: 'column'
+            height: '80vh'
+          }}
+          styles={{
+            body: {
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden'
+            }
           }}
         >
           <ChatHeader targetId={targetId} onHome={handleNavHome} />

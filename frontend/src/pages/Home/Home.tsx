@@ -7,10 +7,10 @@ import { FormInputWithButton, HomeHeader } from './components';
 import { StatusMessage } from '../../components';
 
 export default function Home({ socket }: { socket: Socket }) {
-  const [userId, setUserId] = useState('');
-  const [targetId, setTargetId] = useState('');
+  const [userId, setUserId] = useState<string>('');
+  const [targetId, setTargetId] = useState<string>('');
   const [connected, setConnected] = useState(false);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<string>('');
 
   const navigate = useNavigate();
 
