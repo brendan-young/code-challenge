@@ -1,9 +1,9 @@
 import { Socket } from 'socket.io-client';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { Button, Input, Typography, Card, Row, Col } from 'antd';
-
-const { Title, Text } = Typography;
+import { Card, Row, Col } from 'antd';
+import { StatusMessage } from '../../components';
+import { ChatMessageList, ChatHeader, ChatInputBar } from './components';
 
 interface Message {
   sender: string;
@@ -83,75 +83,12 @@ export default function Chat({ socket }: { socket: Socket }) {
             flexDirection: 'column'
           }}
         >
-          {/* Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
-            <Title level={4} style={{ margin: 0 }}>
-              Chat with {targetId}
-            </Title>
-            <Button size="small" onClick={handleNavHome}>
-              Home
-            </Button>
-          </div>
+          <ChatHeader targetId={targetId} onHome={handleNavHome} />
+          <StatusMessage status={status} />
 
-          <Text type="secondary">{status}</Text>
+          <ChatMessageList messages={messages} messagesEndRef={messagesEndRef} />
 
-          {/* Message list */}
-          <div
-            style={{
-              flex: 1,
-              overflowY: 'auto',
-              marginTop: '1rem',
-              marginBottom: '1rem',
-              paddingRight: 8
-            }}
-          >
-            {messages.map((msg, i) => {
-              const isMe = msg.sender === 'me';
-              const isSystem = msg.sender === 'system';
-
-              return (
-                <div key={i}>
-                  {isSystem ? (
-                    <div style={{ textAlign: 'center', color: '#888', margin: '8px 0' }}>{msg.text}</div>
-                  ) : (
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: isMe ? 'flex-end' : 'flex-start',
-                        marginBottom: '0.5rem'
-                      }}
-                    >
-                      <div
-                        style={{
-                          maxWidth: '70%',
-                          padding: '0.6rem 1rem',
-                          borderRadius: 16,
-                          background: isMe ? '#1677ff' : '#f0f0f0'
-                        }}
-                      >
-                        <Text style={{ color: isMe ? '#fff' : '#000' }}>{msg.text}</Text>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* Message input */}
-          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-            <Input
-              placeholder="Type a message..."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              onPressEnter={handleSubmitMessage}
-            />
-            <Button type="primary" onClick={handleSubmitMessage}>
-              Send
-            </Button>
-          </div>
+          <ChatInputBar message={message} onChange={setMessage} onSubmit={handleSubmitMessage} />
         </Card>
       </Col>
     </Row>

@@ -1,10 +1,10 @@
 import { Socket } from 'socket.io-client';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Input, Typography, Card, Row, Col, Space } from 'antd';
+import { Card, Row, Col, Space } from 'antd';
 import { UserOutlined, TeamOutlined } from '@ant-design/icons';
-
-const { Title, Text } = Typography;
+import { FormInputWithButton, HomeHeader } from './components';
+import { StatusMessage } from '../../components';
 
 export default function Home({ socket }: { socket: Socket }) {
   const [userId, setUserId] = useState('');
@@ -52,6 +52,7 @@ export default function Home({ socket }: { socket: Socket }) {
   const handleTargetIdSubmit = () => {
     if (!userId.trim()) {
       setStatus('❌ Enter your User ID first');
+      setTargetId('');
       return;
     }
 
@@ -74,53 +75,34 @@ export default function Home({ socket }: { socket: Socket }) {
             boxShadow: '0 4px 16px rgba(0,0,0,0.08)'
           }}
         >
-          <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-            <Title level={3} data-testid="txt__welcome">
-              Wave Chat
-            </Title>
-            <Text type="secondary">Enter your ID and connect with another user in real time</Text>
-          </div>
-
+          <HomeHeader title="Wave Chat" desc="Enter your ID and connect with another user in real time" />
           <Space direction="vertical" style={{ width: '100%' }} size="large">
             {/* User ID */}
-            <div>
-              <Text strong>Your User ID</Text>
-              <Input
-                placeholder="Enter your unique ID"
-                prefix={<UserOutlined />}
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
-                style={{ marginTop: 6 }}
-              />
-              <Button type="primary" block onClick={handleUserIdSubmit} style={{ marginTop: 8 }}>
-                Register ID
-              </Button>
-            </div>
+            <FormInputWithButton
+              label="Your User ID"
+              placeholder="Enter your unique ID"
+              prefix={<UserOutlined />}
+              value={userId}
+              onChange={setUserId}
+              buttonText="Register ID"
+              onButtonClick={handleUserIdSubmit}
+              type="primary"
+            />
 
             {/* Target ID */}
-            <div>
-              <Text strong>Connect to someone</Text>
-              <Input
-                placeholder="Enter another user's ID"
-                prefix={<TeamOutlined />}
-                value={targetId}
-                onChange={(e) => setTargetId(e.target.value)}
-                style={{ marginTop: 6 }}
-              />
-              <Button block onClick={handleTargetIdSubmit} style={{ marginTop: 8 }}>
-                Connect
-              </Button>
-            </div>
+            <FormInputWithButton
+              label="Connect to someone"
+              placeholder="Enter another user's ID"
+              prefix={<TeamOutlined />}
+              value={targetId}
+              onChange={setTargetId}
+              buttonText="Connect"
+              onButtonClick={handleTargetIdSubmit}
+              type="default"
+            />
 
             {/* Status */}
-            <div style={{ textAlign: 'center', marginTop: '1rem' }}>
-              <Text type="secondary">{status}</Text>
-              {connected && (
-                <div style={{ marginTop: 8 }}>
-                  <Text type="success">✅ Connected! Redirecting...</Text>
-                </div>
-              )}
-            </div>
+            <StatusMessage status={status} connected={connected} />
           </Space>
         </Card>
       </Col>
